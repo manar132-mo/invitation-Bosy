@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engagement invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10254a;--deep:#0a1a36;--gold:#d9b36c;--paper:#fbf8f1;--ink:#1d2b47;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 50% 20%,var(--bg),var(--deep) 75%) var(--deep);color:var(--paper);font:1.2rem/1.5 'Cormorant Garamond',Georgia,serif;text-align:center;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400}
+button{font:600 1.15rem 'Cormorant Garamond',Georgia,serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+#cover{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:1rem}
+.env{position:relative;width:min(340px,88vw);aspect-ratio:3/2;background:#c99f55;border-radius:6px;box-shadow:0 30px 60px #0008;animation:float 4s ease-in-out infinite}
+.flap{position:absolute;inset:0 0 40% 0;background:#e3c181;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s}
+.seal{position:absolute;left:50%;top:60%;translate:-50% -50%;width:78px;height:78px;border-radius:50%;border:4px double var(--gold);background:#8c2435;color:var(--paper);transition:scale .4s,opacity .4s}
+.open .flap{transform:rotateX(180deg)}
+.open .seal{scale:2;opacity:0}
+@keyframes float{50%{translate:0 -10px}}
+main{display:none;padding:2rem 1rem 4rem}
+.card{max-width:540px;margin:auto;background:var(--paper);color:var(--ink);padding:3.5rem 1.5rem;border-radius:270px 270px 8px 8px;outline:1px solid var(--gold);outline-offset:10px;animation:rise 1.2s both}
+@keyframes rise{from{opacity:0;translate:0 80px;scale:.92}}
+h1{font-size:clamp(3.2rem,14vw,5rem);line-height:1.2;background:linear-gradient(100deg,#8a6426 30%,#f0d89c 50%,#8a6426 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.date{font-size:1.6rem;font-weight:600;margin:1.5rem 0 .3rem}
+#count{display:flex;justify-content:center;gap:1.2rem;margin:2rem 0;font-size:1rem}
+#count b{display:block;font-size:2.2rem;color:#8a6426;font-variant-numeric:tabular-nums}
+h2{font-size:2.4rem;margin-top:2rem}
+.btn{margin-top:1rem;background:var(--ink);color:var(--paper);border:0;border-radius:40px;padding:.8rem 2rem;transition:scale .2s}
+.btn:hover{scale:1.06}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<section id="cover">
+  <h2>You’re invited</h2>
+  <div class="env"><div class="flap"></div><button class="seal" id="open" aria-label="Open invitation">Open</button></div>
+  <p>Tap the seal to open</p>
+</section>
+
+<main>
+  <article class="card">
+    <p>Together with their families</p>
+    <h1><span id="a"></span><br>&amp;<br><span id="b"></span></h1>
+    <p>invite you to celebrate their engagement</p>
+    <p class="date" id="date"></p>
+    <p id="venue"></p>
+    <div id="count"></div>
+    <h2>Will you join us?</h2>
+    <button class="btn" id="yes">Celebrate with us</button>
+    <p id="msg" role="status"></p>
+  </article>
+</main>
+
+<script>
+// EDIT YOUR DETAILS HERE
+const INFO={bride:"Asmaa",groom:"Khaled",when:"2026-12-26T19:00",venue:"Music City"};
+
+const $=id=>document.getElementById(id), when=new Date(INFO.when);
+$('a').textContent=INFO.bride;
+$('b').textContent=INFO.groom;
+$('venue').textContent=INFO.venue;
+$('date').textContent=when.toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+
+// Countdown
+function tick(){
+  const s=Math.max(0,Math.floor((when-Date.now())/1000));
+  $('count').innerHTML=[['days',s/86400],['hours',s/3600%24],['minutes',s/60%60],['seconds',s%60]]
+    .map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join('');
+}
+tick();setInterval(tick,1000);
+
+// Falling petals
+const c=$('fx'),x=c.getContext('2d');let P=[];
+function size(){c.width=innerWidth;c.height=innerHeight}
+size();addEventListener('resize',size);
+function add(px,py,vx,vy,keep){
+  P.push({x:px,y:py,vx,vy,r:3+Math.random()*5,a:Math.random()*6,c:['#f3c6c9','#d9b36c','#fbf8f1','#c9717e'][Math.random()*4|0],keep});
+}
+for(let i=0;i<40;i++)add(Math.random()*innerWidth,Math.random()*innerHeight,0,.5+Math.random(),true);
+function burst(){
+  for(let i=0;i<160;i++)add(innerWidth/2,innerHeight/2,(Math.random()-.5)*14,-Math.random()*12,false);
+}
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  P=P.filter(p=>p.keep||p.y<c.height+20);
+  for(const p of P){
+    p.a+=.03;p.x+=p.vx+Math.sin(p.a)*.6;p.y+=p.vy;
+    if(!p.keep){p.vy+=.2;p.vx*=.98}else if(p.y>c.height+10)p.y=-10;
+    x.fillStyle=p.c;x.beginPath();x.ellipse(p.x,p.y,p.r,p.r*.55,p.a,0,7);x.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+
+// Buttons
+$('open').onclick=e=>{
+  e.target.disabled=true;
+  document.querySelector('.env').classList.add('open');
+  burst();
+  setTimeout(()=>{
+    $('cover').style.display='none';
+    document.querySelector('main').style.display='block';
+    scrollTo(0,0);
+  },1100);
+};
+$('yes').onclick=()=>{
+  burst();
+  $('msg').textContent='Wonderful! Please let the couple know directly so they can save your seat.';
+};
+</script>
+</body>
+</html>
